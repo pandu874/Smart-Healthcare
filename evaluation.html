@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluation - Heart Health Monitoring</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .header a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+        
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .comparison-table th,
+        .comparison-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .comparison-table th {
+            background: #667eea;
+            color: white;
+        }
+        
+        .comparison-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .metric-value {
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+        
+        .graph-container {
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .graph-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .info-box {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #2196f3;
+        }
+        
+        .info-box h3 {
+            color: #1976d2;
+            margin-bottom: 10px;
+        }
+        
+        .info-box p {
+            color: #555;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Model Evaluation & Comparison</h1>
+            <p><a href="/">← Back to Dashboard</a></p>
+        </div>
+        
+        <div class="card">
+            <h2>Performance Metrics Comparison</h2>
+            <div class="info-box">
+                <h3>About the Evaluation</h3>
+                <p>
+                    This page compares the performance of Centralized Learning vs Federated Learning models.
+                    The evaluation includes accuracy, precision, recall, and F1-score metrics.
+                    Federated Learning maintains privacy by keeping data local while achieving comparable performance.
+                </p>
+            </div>
+            <div id="comparisonTable"></div>
+        </div>
+        
+        <div class="card">
+            <h2>Visualization Graphs</h2>
+            <div class="graph-container">
+                <h3 style="margin-bottom: 15px; color: #333;">Model Comparison Metrics</h3>
+                <img src="/static/comparison_graph.png" alt="Model Comparison" id="comparisonGraph">
+            </div>
+            
+            <div class="graph-container">
+                <h3 style="margin-bottom: 15px; color: #333;">Confusion Matrices</h3>
+                <img src="/static/confusion_matrices.png" alt="Confusion Matrices" id="confusionMatrices">
+            </div>
+            
+            <div class="graph-container">
+                <h3 style="margin-bottom: 15px; color: #333;">Federated Learning Progress</h3>
+                <img src="/static/federated_progress.png" alt="Federated Learning Progress" id="federatedProgress">
+            </div>
+            
+            <div class="graph-container">
+                <h3 style="margin-bottom: 15px; color: #333;">Concept Drift Detection</h3>
+                <img src="/static/drift_detection.png" alt="Drift Detection" id="driftDetection">
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Load comparison data
+        async function loadComparisonData() {
+            try {
+                const response = await fetch('/api/comparison_data');
+                const comparison = await response.json();
+                
+                if (Object.keys(comparison).length === 0) {
+                    document.getElementById('comparisonTable').innerHTML = '<p>No comparison data available yet.</p>';
+                    return;
+                }
+                
+                let html = `
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Model</th>
+                                <th>Accuracy</th>
+                                <th>Precision</th>
+                                <th>Recall</th>
+                                <th>F1-Score</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                for (const [modelName, metrics] of Object.entries(comparison)) {
+                    html += `
+                        <tr>
+                            <td><strong>${modelName}</strong></td>
+                            <td><span class="metric-value">${(metrics.accuracy * 100).toFixed(2)}%</span></td>
+                            <td><span class="metric-value">${(metrics.precision * 100).toFixed(2)}%</span></td>
+                            <td><span class="metric-value">${(metrics.recall * 100).toFixed(2)}%</span></td>
+                            <td><span class="metric-value">${(metrics.f1_score * 100).toFixed(2)}%</span></td>
+                        </tr>
+                    `;
+                }
+                
+                html += `
+                        </tbody>
+                    </table>
+                `;
+                
+                document.getElementById('comparisonTable').innerHTML = html;
+            } catch (error) {
+                document.getElementById('comparisonTable').innerHTML = `<p>Error loading comparison data: ${error.message}</p>`;
+            }
+        }
+        
+        // Handle image load errors
+        function handleImageError(imgId, defaultText) {
+            const img = document.getElementById(imgId);
+            if (img) {
+                img.onerror = function() {
+                    this.style.display = 'none';
+                    const container = this.parentElement;
+                    const p = document.createElement('p');
+                    p.textContent = defaultText || 'Graph not available yet. Please generate evaluation graphs first.';
+                    p.style.color = '#666';
+                    container.appendChild(p);
+                };
+            }
+        }
+        
+        // Setup image error handlers
+        handleImageError('comparisonGraph', 'Comparison graph not available yet.');
+        handleImageError('confusionMatrices', 'Confusion matrices graph not available yet.');
+        handleImageError('federatedProgress', 'Federated learning progress graph not available yet.');
+        handleImageError('driftDetection', 'Drift detection graph not available yet.');
+        
+        // Load data on page load
+        loadComparisonData();
+    </script>
+</body>
+</html>

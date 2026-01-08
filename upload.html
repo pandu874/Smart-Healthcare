@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload & Predict - Heart Health Monitoring</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .header a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .file-upload {
+            border: 2px dashed #667eea;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .file-upload:hover {
+            background: #f8f9fa;
+        }
+        
+        .file-upload input[type="file"] {
+            display: none;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 25px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background 0.3s ease;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            background: #5568d3;
+        }
+        
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .results {
+            margin-top: 30px;
+        }
+        
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .results-table th,
+        .results-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .results-table th {
+            background: #667eea;
+            color: white;
+        }
+        
+        .results-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .prediction-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+        
+        .prediction-badge.disease {
+            background: #ffebee;
+            color: #c62828;
+        }
+        
+        .prediction-badge.no-disease {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .info {
+            background: #e3f2fd;
+            color: #1565c0;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📤 Upload & Predict</h1>
+            <p><a href="/">← Back to Dashboard</a></p>
+        </div>
+        
+        <div class="card">
+            <h2>Single Prediction</h2>
+            <form id="singlePredictionForm">
+                <div class="grid">
+                    <div class="form-group">
+                        <label>Age</label>
+                        <input type="number" name="age" required min="18" max="100">
+                    </div>
+                    <div class="form-group">
+                        <label>Resting Blood Pressure</label>
+                        <input type="number" name="resting_blood_pressure" required min="80" max="200">
+                    </div>
+                    <div class="form-group">
+                        <label>Cholesterol</label>
+                        <input type="number" name="cholesterol" required min="100" max="400">
+                    </div>
+                    <div class="form-group">
+                        <label>Max Heart Rate</label>
+                        <input type="number" name="max_heart_rate" required min="100" max="220">
+                    </div>
+                    <div class="form-group">
+                        <label>Oldpeak</label>
+                        <input type="number" name="oldpeak" step="0.1" required min="0" max="5">
+                    </div>
+                    <div class="form-group">
+                        <label>Number of Vessels</label>
+                        <select name="num_vessels" required>
+                            <option value="0">0</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Thal</label>
+                        <select name="thal" required>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn">Predict</button>
+            </form>
+            <div id="singleResult"></div>
+        </div>
+        
+        <div class="card">
+            <h2>Batch Prediction (CSV Upload)</h2>
+            <div class="info">
+                <strong>Required CSV Columns:</strong> age, resting_blood_pressure, cholesterol, max_heart_rate, oldpeak, num_vessels, thal<br>
+                <strong>Optional Column:</strong> target (for drift detection)
+            </div>
+            <form id="uploadForm" enctype="multipart/form-data">
+                <div class="file-upload" onclick="document.getElementById('fileInput').click()">
+                    <input type="file" id="fileInput" name="file" accept=".csv" required>
+                    <p>Click to select CSV file or drag and drop</p>
+                    <p style="color: #666; font-size: 0.9em; margin-top: 10px;" id="fileName">No file selected</p>
+                </div>
+                <button type="submit" class="btn">Upload & Predict</button>
+            </form>
+            <div id="uploadResult"></div>
+        </div>
+    </div>
+    
+    <script>
+        // Handle file input display
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const fileName = e.target.files[0]?.name || 'No file selected';
+            document.getElementById('fileName').textContent = fileName;
+        });
+        
+        // Single prediction form
+        document.getElementById('singlePredictionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const resultDiv = document.getElementById('singleResult');
+            resultDiv.innerHTML = '<div class="loading">Processing prediction...</div>';
+            
+            const formData = new FormData(e.target);
+            const data = {};
+            formData.forEach((value, key) => {
+                data[key] = parseFloat(value) || parseInt(value);
+            });
+            
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.error) {
+                    resultDiv.innerHTML = `<div class="error">Error: ${result.error}</div>`;
+                } else {
+                    const badgeClass = result.prediction === 1 ? 'disease' : 'no-disease';
+                    resultDiv.innerHTML = `
+                        <div class="info">
+                            <h3>Prediction Result</h3>
+                            <p><strong>Prediction:</strong> 
+                                <span class="prediction-badge ${badgeClass}">${result.prediction_label}</span>
+                            </p>
+                            <p><strong>Probability:</strong> ${(result.probability * 100).toFixed(2)}%</p>
+                            <p><strong>Confidence:</strong> ${(result.confidence * 100).toFixed(2)}%</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+            }
+        });
+        
+        // Upload form
+        document.getElementById('uploadForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const resultDiv = document.getElementById('uploadResult');
+            resultDiv.innerHTML = '<div class="loading">Uploading and processing file...</div>';
+            
+            const formData = new FormData(e.target);
+            
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.error) {
+                    resultDiv.innerHTML = `<div class="error">Error: ${result.error}</div>`;
+                } else if (result.success) {
+                    let html = `
+                        <div class="info">
+                            <h3>Batch Prediction Results</h3>
+                            <p><strong>Total Samples:</strong> ${result.total_samples}</p>
+                            ${result.current_model ? `<p><strong>Model Used:</strong> ${result.current_model}</p>` : ''}
+                            ${result.drift_info ? `
+                                <p><strong>Drift Status:</strong> ${result.drift_info.drift_detected ? 'Detected' : 'No Drift'}</p>
+                                <p><strong>Recent Accuracy:</strong> ${result.drift_info.recent_accuracy ? (result.drift_info.recent_accuracy * 100).toFixed(2) + '%' : 'N/A'}</p>
+                            ` : ''}
+                        </div>
+                    `;
+                    
+                    if (result.results && result.results.length > 0) {
+                        html += `
+                            <table class="results-table">
+                                <thead>
+                                    <tr>
+                                        <th>Sample</th>
+                                        <th>Prediction</th>
+                                        <th>Probability</th>
+                                        <th>Confidence</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                        `;
+                        
+                        result.results.slice(0, 20).forEach(item => {
+                            const badgeClass = item.prediction === 1 ? 'disease' : 'no-disease';
+                            html += `
+                                <tr>
+                                    <td>${item.sample}</td>
+                                    <td><span class="prediction-badge ${badgeClass}">${item.prediction_label}</span></td>
+                                    <td>${(item.probability * 100).toFixed(2)}%</td>
+                                    <td>${(item.confidence * 100).toFixed(2)}%</td>
+                                </tr>
+                            `;
+                        });
+                        
+                        if (result.results.length > 20) {
+                            html += `<tr><td colspan="4" style="text-align: center;">... and ${result.results.length - 20} more results</td></tr>`;
+                        }
+                        
+                        html += `
+                                </tbody>
+                            </table>
+                        `;
+                    }
+                    
+                    resultDiv.innerHTML = html;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+            }
+        });
+    </script>
+</body>
+</html>
